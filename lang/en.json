@@ -1,0 +1,28 @@
+{
+  "DETOURAGE": {
+    "Settings": {
+      "Url": {
+        "Name": "Cutout service address",
+        "Hint": "Local service started on click and closed one minute after the last cutout (detourage-service folder, next to Data)."
+      }
+    },
+    "Error": {
+      "offline": "The cutout service could not start. Run detourage-service/installer-lancement.bat once, then try again.",
+      "timeout": "The cutout took too long. Try again.",
+      "origin": "The cutout service rejects this Foundry address. Open Foundry at http://localhost:30000.",
+      "fetch": "Could not read the original image (external site blocking access?). Import it into Foundry first.",
+      "bad-image": "This image format cannot be cut out.",
+      "too-large": "This image is too large to cut out.",
+      "no-subject": "No character found in this image.",
+      "internal": "The cutout failed. See detourage-service/detourage.log.",
+      "save": "Could not save the cutout image.",
+      "changed": "The portrait changed during the cutout: nothing was replaced."
+    },
+    "Sheet": {
+      "Cut": "Cut out the portrait",
+      "Restore": "Restore the original portrait",
+      "Busy": "Cutting out…",
+      "Done": "{name}'s portrait was cut out. Click again to restore the original."
+    }
+  }
+}

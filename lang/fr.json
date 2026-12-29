@@ -1,0 +1,28 @@
+{
+  "DETOURAGE": {
+    "Settings": {
+      "Url": {
+        "Name": "Adresse du service de détourage",
+        "Hint": "Service local lancé au clic et fermé une minute après le dernier détourage (dossier detourage-service, à côté de Data)."
+      }
+    },
+    "Error": {
+      "offline": "Le service de détourage n'a pas pu démarrer. Lancez une fois detourage-service/installer-lancement.bat, puis réessayez.",
+      "timeout": "Le détourage a pris trop de temps. Réessayez.",
+      "origin": "Le service de détourage refuse cette adresse de Foundry. Ouvrez Foundry par http://localhost:30000.",
+      "fetch": "Impossible de lire l'image d'origine (site externe qui bloque l'accès ?). Importez-la d'abord dans Foundry.",
+      "bad-image": "Ce format d'image ne peut pas être détouré.",
+      "too-large": "Cette image est trop grande pour être détourée.",
+      "no-subject": "Aucun personnage trouvé dans cette image.",
+      "internal": "Le détourage a échoué. Détails dans detourage-service/detourage.log.",
+      "save": "Impossible d'enregistrer l'image détourée.",
+      "changed": "Le portrait a changé pendant le détourage : rien n'a été remplacé."
+    },
+    "Sheet": {
+      "Cut": "Détourer le portrait",
+      "Restore": "Remettre le portrait d'origine",
+      "Busy": "Détourage en cours…",
+      "Done": "Portrait de {name} détouré. Un nouveau clic remet l'original."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+*.zip
+.DS_Store
+Thumbs.db
+__pycache__/
+# Créés par l'installation du service
+service/env/
+service/models/
+*.log
+*.log.*
