@@ -1,13 +1,13 @@
 {
   "id": "detourage",
   "title": "Détourage",
-  "description": "Retire le fond d'une image et ne garde que le personnage, grâce à un service local (rembg). Ajoute un bouton « Détourer » aux images de Cyberpunk Alt Gallery, ou une icône en haut des fiches dans les mondes sans cette galerie ; l'original est conservé.",
-  "version": "1.2.0",
+  "description": "Retire le fond d'une image et ne garde que le personnage, directement dans le navigateur. Ajoute un bouton « Détourer » aux images de Cyberpunk Alt Gallery, ou une icône en haut des fiches dans les mondes sans cette galerie ; l'original est conservé.",
+  "version": "2.0.0",
   "authors": [{ "name": "El1xio" }],
   "compatibility": { "minimum": "13", "verified": "14" },
   "url": "https://github.com/El1xio/detourage",
   "manifest": "https://github.com/El1xio/detourage/releases/latest/download/module.json",
-  "download": "https://github.com/El1xio/detourage/releases/download/v1.2.0/detourage.zip",
+  "download": "https://github.com/El1xio/detourage/releases/download/v2.0.0/detourage.zip",
   "esmodules": ["scripts/main.js"],
   "languages": [
     { "lang": "fr", "name": "Français", "path": "lang/fr.json" },

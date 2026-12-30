@@ -1,22 +1,24 @@
 {
   "DETOURAGE": {
-    "Settings": {
-      "Url": {
-        "Name": "Adresse du service de détourage",
-        "Hint": "Service local lancé au clic et fermé une minute après le dernier détourage (dossier detourage-service, à côté de Data)."
-      }
+    "Install": {
+      "Title": "Détourage",
+      "Question": "Voulez-vous télécharger le nécessaire pour détourer les images ?",
+      "Hint": "115 Mo, une seule fois. Rien d'autre à installer, et vos images restent sur votre ordinateur.",
+      "Yes": "Télécharger",
+      "No": "Plus tard",
+      "Progress": "Installation du détourage…",
+      "Done": "Détourage prêt."
     },
     "Error": {
-      "offline": "Le service de détourage n'a pas pu démarrer. Lancez une fois detourage-service/installer-lancement.bat, puis réessayez.",
-      "timeout": "Le détourage a pris trop de temps. Réessayez.",
-      "origin": "Le service de détourage refuse cette adresse de Foundry. Ouvrez Foundry par http://localhost:30000.",
       "fetch": "Impossible de lire l'image d'origine (site externe qui bloque l'accès ?). Importez-la d'abord dans Foundry.",
       "bad-image": "Ce format d'image ne peut pas être détouré.",
-      "too-large": "Cette image est trop grande pour être détourée.",
       "no-subject": "Aucun personnage trouvé dans cette image.",
-      "internal": "Le détourage a échoué. Détails dans detourage-service/detourage.log.",
+      "internal": "Le détourage a échoué. Détails dans la console du navigateur (F12).",
       "save": "Impossible d'enregistrer l'image détourée.",
-      "changed": "Le portrait a changé pendant le détourage : rien n'a été remplacé."
+      "changed": "Le portrait a changé pendant le détourage : rien n'a été remplacé.",
+      "not-installed": "Détourage annulé : le téléchargement n'a pas été fait.",
+      "download": "Le téléchargement a échoué. Vérifiez la connexion Internet, puis cliquez sur les ciseaux pour réessayer.",
+      "storage": "Le navigateur refuse d'enregistrer le modèle (navigation privée ou disque plein ?)."
     },
     "Sheet": {
       "Cut": "Détourer le portrait",

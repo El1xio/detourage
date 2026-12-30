@@ -1,58 +1,53 @@
-// Détourage : envoie une image au service local (rembg) et rend un fichier WebP transparent.
+// Détourage : donne une image au modèle (worker.js) et rend un fichier transparent. Tout se passe dans le navigateur.
 // Le module ne modifie aucune image : l'appelant décide quoi faire du nouveau fichier.
 // API : game.modules.get("detourage").api.{ canCut(src), cutout(src, name) }
 
-export const ID = "detourage";
-const TIMEOUT_MS = 180000;   // le premier détourage attend le chargement du modèle
-const ERRORS = new Set(["origin", "bad-image", "too-large", "no-subject", "internal"]);
+import { ensureInstalled } from "./install.js";
+import { fail } from "./common.js";
 
-export const fail = code => Object.assign(new Error(game.i18n.localize(`DETOURAGE.Error.${code}`)), { detourage: code });
+const IDLE_MS = 60000;   // sans nouveau détourage, le modèle est retiré de la mémoire
+const ERRORS = new Set(["bad-image", "no-subject", "not-installed"]);
 
-/* ---------------------------------------------------- lancement du service */
+/* ---------------------------------------------------------------- worker */
 
-// Le service se ferme seul une minute après le dernier détourage. Une page web ne peut pas lancer un programme :
-// on passe par le lien « detourage: », que Windows associe à demarrer-detourage.vbs (voir installer-lancement.bat).
-const LAUNCH_URL = "detourage:start";
-const START_MS = 60000;
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+let worker = null, nextId = 0, idle = null;
+const waiting = new Map();
 
-async function ping(base) {
-  try { return (await fetch(`${base}/ping`, { signal: AbortSignal.timeout(3000) })).ok; }
-  catch { return false; }
+function stop() {
+  worker?.terminate();
+  worker = null;
 }
 
-// Le service tourne mais refuse cette adresse de Foundry : sa réponse n'est pas lisible, on sait juste qu'il est là.
-async function refused(base) {
-  try { await fetch(`${base}/ping`, { mode: "no-cors", signal: AbortSignal.timeout(3000) }); return true; }
-  catch { return false; }
+function settle(id, action) {
+  const request = waiting.get(id);
+  if (!request) return;
+  waiting.delete(id);
+  action(request);
+  if (!waiting.size) idle = setTimeout(stop, IDLE_MS);
 }
 
-function launch() {
-  const frame = document.createElement("iframe");   // cadre caché : la page de Foundry n'est pas quittée
-  frame.style.display = "none";
-  frame.src = LAUNCH_URL;
-  document.body.append(frame);
-  setTimeout(() => frame.remove(), START_MS);
+function start() {
+  worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  worker.onmessage = ({ data }) => settle(data.id, ({ resolve, reject }) => {
+    if (data.result) return resolve(data.result);
+    console.warn("detourage |", data.error, data.detail);
+    reject(fail(ERRORS.has(data.error) ? data.error : "internal"));
+  });
+  worker.onerror = event => {
+    console.error("detourage |", event.message);
+    stop();
+    for (const id of [...waiting.keys()]) settle(id, ({ reject }) => reject(fail("internal")));
+  };
 }
 
-let starting = null;   // un seul lancement pour plusieurs détourages demandés en même temps
-function ensureService(base) {
-  return starting ??= startService(base).finally(() => { starting = null; });
-}
-
-async function startService(base) {
-  if (await ping(base)) return;
-  if (await refused(base)) {
-    if (await ping(base)) return;   // il finissait de démarrer
-    throw fail("origin");
-  }
-  launch();
-  const end = Date.now() + START_MS;
-  while (Date.now() < end) {
-    await sleep(500);
-    if (await ping(base)) return;
-  }
-  throw fail("offline");
+function process(image) {
+  clearTimeout(idle);
+  if (!worker) start();
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    waiting.set(id, { resolve, reject });
+    worker.postMessage({ id, image });
+  });
 }
 
 /* -------------------------------------------------------------- détourage */
@@ -65,36 +60,16 @@ export function canCut(src) {
 
 export async function cutout(src, name = "image") {
   if (!canCut(src)) throw fail("bad-image");
-  const base = String(game.settings.get(ID, "url")).trim().replace(/\/+$/, "");
-  await ensureService(base);   // en premier : le lien de lancement doit suivre le clic de près
-  let blob;
+  if (!await ensureInstalled()) throw fail("not-installed");
+  let image;
   try {
     const response = await fetch(new URL(src, window.location.href));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    blob = await response.blob();
+    image = await response.blob();
   } catch (error) {
-    console.warn(`${ID} |`, error);
+    console.warn("detourage |", error);
     throw fail("fetch");
   }
-
-  const post = () => fetch(`${base}/cutout`, { method: "POST", body: blob, signal: AbortSignal.timeout(TIMEOUT_MS) });
-  let response, result;
-  try {
-    try { response = await post(); }
-    catch (error) {
-      // Le service a pu se fermer juste avant l'envoi : on le relance une fois.
-      if (error?.name === "TimeoutError" || await ping(base)) throw error;
-      await ensureService(base);
-      response = await post();
-    }
-    if (response.ok) result = await response.blob();
-  } catch (error) {
-    console.warn(`${ID} |`, error);
-    throw error?.detourage ? error : fail(error?.name === "TimeoutError" ? "timeout" : "offline");
-  }
-  if (!response.ok) {
-    const { error } = await response.json().catch(() => ({}));
-    throw fail(ERRORS.has(error) ? error : "internal");
-  }
-  return new File([result], `${name}.webp`, { type: "image/webp" });
+  const result = await process(image);
+  return new File([result], `${name}.${result.type === "image/webp" ? "webp" : "png"}`, { type: result.type });
 }

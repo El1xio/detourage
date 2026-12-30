@@ -1,13 +1,13 @@
 // Icône en haut des fiches de personnage, seulement dans les mondes sans la galerie (Cyberpunk Alt Gallery), qui a
 // déjà son bouton. Un clic détoure le portrait, un autre remet l'original : les deux fichiers sont conservés.
-// Réservé au MJ : le service de détourage tourne sur son ordinateur.
+// Réservé au MJ.
 
-import { ID, canCut, cutout, fail } from "./cutout.js";
+import { ID, L, fail } from "./common.js";
+import { canCut, cutout } from "./cutout.js";
 
 const GALLERY = "cyberpunk-alt-gallery";
 const FOLDER = "detourages";
 const CLASS = "detourage-sheet";
-const L = (key, data) => (data ? game.i18n.format(`DETOURAGE.${key}`, data) : game.i18n.localize(`DETOURAGE.${key}`));
 const busy = new Set();
 
 const hasGallery = () => !!game.modules.get(GALLERY)?.active;
